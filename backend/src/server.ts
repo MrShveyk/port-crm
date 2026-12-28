@@ -1,6 +1,7 @@
 import { buildApp } from './app.ts';
+import { createDb } from './db.ts';
 
-const app = buildApp(true);
+const app = await buildApp(createDb(), true);
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => app.close());
