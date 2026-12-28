@@ -23,6 +23,13 @@ export type Trip = TripInput & {
   cargoUsed: number;
 };
 
+export type PassengerInput = {
+  name: string;
+  kind: 'cargo' | 'vehicle';
+  vehicleType?: 'car' | 'truck' | 'tractor' | null;
+};
+type Passenger = Required<PassengerInput> & { id: string; tripId: string };
+
 export function listDestinations(sql: ISql) {
   return sql<Destination[]>`
     SELECT id, name
@@ -88,4 +95,54 @@ export function updateTrip(sql: ISql, id: string, input: TripInput) {
 
 export function deleteTrip(sql: ISql, id: string) {
   return sql`DELETE FROM trips WHERE id = ${id}`;
+}
+
+export function listPassengers(sql: ISql, tripId: string) {
+  return sql<Passenger[]>`
+    SELECT id, trip_id, name, kind, vehicle_type
+    FROM passengers
+    WHERE trip_id = ${tripId}
+    ORDER BY name, id
+  `;
+}
+
+export async function findPassenger(sql: ISql, id: string) {
+  const [passenger] = await sql<Passenger[]>`
+    SELECT id, trip_id, name, kind, vehicle_type
+    FROM passengers
+    WHERE id = ${id}
+  `;
+  return passenger;
+}
+
+export async function insertPassenger(sql: ISql, tripId: string, input: PassengerInput) {
+  const [passenger] = await sql<[Passenger]>`
+    INSERT INTO passengers (trip_id, name, kind, vehicle_type)
+    VALUES (${tripId}, ${input.name.trim()}, ${input.kind}, ${input.vehicleType ?? null})
+    RETURNING id, trip_id, name, kind, vehicle_type
+  `;
+  return passenger;
+}
+
+export async function updatePassenger(sql: ISql, id: string, input: PassengerInput) {
+  const [passenger] = await sql<Passenger[]>`
+    UPDATE passengers
+    SET name = ${input.name.trim()}, kind = ${input.kind}, vehicle_type = ${input.vehicleType ?? null}
+    WHERE id = ${id}
+    RETURNING id, trip_id, name, kind, vehicle_type
+  `;
+  return passenger;
+}
+
+export async function movePassenger(sql: ISql, id: string, targetId: string) {
+  const [passenger] = await sql<Passenger[]>`
+    UPDATE passengers SET trip_id = ${targetId}
+    WHERE id = ${id}
+    RETURNING id, trip_id, name, kind, vehicle_type
+  `;
+  return passenger;
+}
+
+export function deletePassenger(sql: ISql, id: string) {
+  return sql`DELETE FROM passengers WHERE id = ${id}`;
 }

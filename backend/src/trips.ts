@@ -8,7 +8,7 @@ export { listTrips, type TripInput } from './queries.ts';
 
 export type TripLoad = Pick<queries.Trip, 'vehicleCapacity' | 'cargoCapacity' | 'vehicleUsed' | 'cargoUsed'>;
 
-function checkCapacity(trip: TripLoad) {
+export function checkCapacity(trip: TripLoad) {
   if (trip.vehicleUsed > trip.vehicleCapacity) {
     throw new ApiError(409, 'VEHICLE_CAPACITY_EXCEEDED', 'На пароме не хватает машиномест.');
   }

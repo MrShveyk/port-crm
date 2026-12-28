@@ -80,3 +80,69 @@ export const deleteTrip: FastifySchema = {
   params,
   response: { 204: { type: 'null', description: 'Запись удалена' }, 400: error, 404: error },
 };
+
+const passengerFields = {
+  name,
+  kind: { type: 'string', enum: ['cargo', 'vehicle'] },
+  vehicleType: {
+    type: 'string', nullable: true, enum: ['car', 'truck', 'tractor', null],
+    description: 'Для автомобиля укажите car, truck или tractor. Для груза оставьте null.',
+  },
+};
+const passengerBody = {
+  ...object(passengerFields, ['name', 'kind']),
+  examples: [
+    { name: 'ГАЗель', kind: 'vehicle', vehicleType: 'truck' },
+    { name: 'Запчасти', kind: 'cargo' },
+  ],
+};
+const moveBody = {
+  ...object({ tripId: uuid }),
+  examples: [{ tripId: '00000000-0000-0000-0000-000000000002' }],
+};
+const passenger = object({ id: uuid, tripId: uuid, ...passengerFields });
+
+export const listPassengers: FastifySchema = {
+  tags: ['Грузы и автомобили'],
+  summary: 'Грузы и автомобили на рейсе',
+  params,
+  response: { 200: list(passenger), 400: error, 404: error },
+};
+
+export const addPassenger: FastifySchema = {
+  tags: ['Грузы и автомобили'],
+  summary: 'Добавить груз или автомобиль',
+  params,
+  body: passengerBody,
+  response: { 201: passenger, 400: error, 404: error, 409: error },
+};
+
+export const getPassenger: FastifySchema = {
+  tags: ['Грузы и автомобили'],
+  summary: 'Груз или автомобиль',
+  params,
+  response: { 200: passenger, 400: error, 404: error },
+};
+
+export const updatePassenger: FastifySchema = {
+  tags: ['Грузы и автомобили'],
+  summary: 'Изменить груз или автомобиль',
+  params,
+  body: passengerBody,
+  response: { 200: passenger, 400: error, 404: error, 409: error },
+};
+
+export const movePassenger: FastifySchema = {
+  tags: ['Грузы и автомобили'],
+  summary: 'Перенести на другой рейс',
+  params,
+  body: moveBody,
+  response: { 200: passenger, 400: error, 404: error, 409: error },
+};
+
+export const deletePassenger: FastifySchema = {
+  tags: ['Грузы и автомобили'],
+  summary: 'Удалить из списка',
+  params,
+  response: { 204: { type: 'null', description: 'Запись удалена' }, 400: error, 404: error },
+};
