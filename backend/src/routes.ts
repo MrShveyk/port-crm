@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Sql } from 'postgres';
+import { createDestination, listDestinations, listShips } from './queries.ts';
 import * as schema from './schemas.ts';
 
 export function registerRoutes(app: FastifyInstance, sql: Sql) {
@@ -8,7 +9,7 @@ export function registerRoutes(app: FastifyInstance, sql: Sql) {
       tags: ['Справочники'], summary: 'Пункты назначения',
       response: { 200: schema.list(schema.destination) },
     },
-  }, async () => sql`SELECT id, name FROM destinations ORDER BY name`);
+  }, async () => listDestinations(sql));
 
   app.post<{ Body: { name: string } }>('/destinations', {
     schema: {
@@ -16,9 +17,8 @@ export function registerRoutes(app: FastifyInstance, sql: Sql) {
       response: { 201: schema.destination, 400: schema.error },
     },
   }, async (request, reply) => {
-    const name = request.body.name.trim();
-    const [port] = await sql`INSERT INTO destinations (name) VALUES (${name}) RETURNING *`;
-    return reply.code(201).send(port);
+    const destination = await createDestination(sql, request.body.name.trim());
+    return reply.code(201).send(destination);
   });
 
   app.get('/ships', {
@@ -26,5 +26,5 @@ export function registerRoutes(app: FastifyInstance, sql: Sql) {
       tags: ['Справочники'], summary: 'Паромы',
       response: { 200: schema.list(schema.ship) },
     },
-  }, async () => sql`SELECT * FROM ships ORDER BY name`);
+  }, async () => listShips(sql));
 }
