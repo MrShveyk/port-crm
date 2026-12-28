@@ -5,8 +5,8 @@ services:
       POSTGRES_USER: port
       POSTGRES_DB: port
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-port_dev}
-    # ports:
-    #   - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
