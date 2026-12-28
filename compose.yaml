@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: port
+      POSTGRES_DB: port
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-port_dev}
+    # ports:
+    #   - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "port", "-d", "port"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: migrate/migrate:v4.18.3
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend/migrations:/migrations:ro
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-port_dev}
+    entrypoint: ["migrate", "-path", "/migrations", "-database", "postgres://port@db:5432/port?sslmode=disable"]
+    command: ["up"]
+
+volumes:
+  pgdata:
