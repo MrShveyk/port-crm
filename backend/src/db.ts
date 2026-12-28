@@ -1,5 +1,9 @@
 import postgres from 'postgres';
 
+export const PG_ERRORS = {
+  FOREIGN_KEY_VIOLATION: '23503',
+} as const;
+
 export function createDb(schema = 'public') {
   return postgres({
     host: process.env.POSTGRES_HOST ?? '127.0.0.1',
