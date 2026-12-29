@@ -42,8 +42,8 @@ export function TripList({ trips, selectedId, search, onSearch }: Props) {
                   </Group>
                   <Group mt="xs" gap="sm" c="gray.7" fz="sm">
                     <Group gap={5} mr="auto"><Ship size={16} />{trip.shipName}</Group>
-                    <Group gap={5} title="Машиноместа"><CarFront size={16} />{trip.vehicleUsed ?? 0}/{trip.vehicleCapacity}</Group>
-                    <Group gap={5} title="Грузовые ячейки"><Package size={16} />{trip.cargoUsed ?? 0}/{trip.cargoCapacity}</Group>
+                    <Group gap={5} title="Машиноместа"><CarFront size={16} />{`${trip.vehicleUsed ?? 0}/${trip.vehicleCapacity}`}</Group>
+                    <Group gap={5} title="Грузовые ячейки"><Package size={16} />{`${trip.cargoUsed ?? 0}/${trip.cargoCapacity}`}</Group>
                   </Group>
                 </Paper>
               </UnstyledButton>
