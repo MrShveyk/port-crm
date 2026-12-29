@@ -26,7 +26,6 @@ function checkPassenger({ kind, vehicleType }: queries.PassengerInput) {
 
 export async function listPassengers(sql: ISql, tripId: string) {
   const passengers = await queries.listPassengers(sql, tripId);
-  // Только для пустого списка нужно отличить пустой рейс от несуществующего.
   if (!passengers.length) await getTrip(sql, tripId);
   return passengers;
 }
@@ -41,7 +40,6 @@ export function addPassenger(sql: Sql, tripId: string, input: queries.PassengerI
   checkPassenger(input);
   return sql.begin(async tx => {
     const passenger = await queries.insertPassenger(tx, tripId, input);
-    // Проверяем итоговую загрузку до COMMIT. При ошибке postgres.js откатит запись.
     checkCapacity(await getTrip(tx, tripId));
     return passenger;
   });
