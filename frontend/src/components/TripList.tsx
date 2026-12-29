@@ -38,12 +38,12 @@ export function TripList({ trips, selectedId, search, onSearch }: Props) {
                   bd={selected ? '1px solid blue.6' : undefined}>
                   <Group justify="space-between" gap="xs" wrap="nowrap">
                     <Text fw={600} c={selected ? 'blue.8' : 'dark'} truncate>{trip.destinationName}</Text>
-                    <Text ff="monospace" size="xs" c="dimmed" title={trip.id} span>№ {shortId(trip.id)}</Text>
+                    <Text ff="monospace" size="xs" c="dimmed" title={trip.id} span>№{shortId(trip.id)}</Text>
                   </Group>
                   <Group mt="xs" gap="sm" c="gray.7" fz="sm">
                     <Group gap={5} mr="auto"><Ship size={16} />{trip.shipName}</Group>
-                    <Group gap={5} title="Машиноместа"><CarFront size={16} />{trip.vehicleUsed}/{trip.vehicleCapacity}</Group>
-                    <Group gap={5} title="Грузовые ячейки"><Package size={16} />{trip.cargoUsed}/{trip.cargoCapacity}</Group>
+                    <Group gap={5} title="Машиноместа"><CarFront size={16} />{trip.vehicleUsed ?? 0}/{trip.vehicleCapacity}</Group>
+                    <Group gap={5} title="Грузовые ячейки"><Package size={16} />{trip.cargoUsed ?? 0}/{trip.cargoCapacity}</Group>
                   </Group>
                 </Paper>
               </UnstyledButton>
