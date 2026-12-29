@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import {
-  ActionIcon, Alert, Badge, Box, Button, Container, Divider, Grid, Group,
-  Paper, Skeleton, Stack, Text, ThemeIcon, Title,
+  ActionIcon, Affix, Alert, Badge, Box, Button, Container, Divider, Grid, Group,
+  Notification, Paper, Skeleton, Stack, Text, ThemeIcon, Title,
 } from '@mantine/core';
-import { CircleAlert, Plus, RefreshCw, Ship as ShipIcon, UserRound } from 'lucide-react';
+import { useTimeout } from '@mantine/hooks';
+import { Check, CircleAlert, Plus, RefreshCw, UserRound } from 'lucide-react';
 import { api, errorMessage } from './api';
 import { tripLabel } from './format';
 import type { Destination, Passenger, Ship, Trip } from './types';
@@ -24,6 +25,8 @@ export function App() {
   const [dialog, setDialog] = useState<'create' | 'edit' | 'delete'>();
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState<string>();
+  const noticeTimer = useTimeout(() => setNotice(undefined), 4000);
   const [loading, setLoading] = useState(true);
   const trip = store?.trips.find(item => item.id === tripId);
 
@@ -62,6 +65,13 @@ export function App() {
     setDialog(undefined);
   }
 
+  function passengerSaved(message?: string) {
+    noticeTimer.clear();
+    setNotice(message);
+    if (message) noticeTimer.start();
+    void reload();
+  }
+
   function selectSavedTrip(saved: Trip) {
     setSearch('');
     void reload();
@@ -86,7 +96,7 @@ export function App() {
         <Container size="xl">
           <Group justify="space-between" h={64}>
             <Group gap="xs">
-              <ThemeIcon size="lg"><ShipIcon size={22} /></ThemeIcon>
+              <img src="/kuber.svg" alt="" width={34} />
               <Text fw={700} size="xl">Порт</Text>
             </Group>
             <Group gap="xs" fz="sm" c="gray.7">
@@ -130,7 +140,7 @@ export function App() {
               <Stack gap="lg" inert={loading}>
                 <TripSummary trip={trip} edit={() => setDialog('edit')} remove={() => setDialog('delete')} />
                 {manifest?.trip === trip ? (
-                  <PassengerList trip={trip} trips={store.trips} passengers={manifest.passengers} onSaved={reload} />
+                  <PassengerList trip={trip} trips={store.trips} passengers={manifest.passengers} onSaved={passengerSaved} />
                 ) : <Skeleton height={180} aria-label="Загрузка состава рейса" />}
               </Stack>
             </Grid.Col>
@@ -144,6 +154,15 @@ export function App() {
           </Paper>
         )}
       </Container>
+
+      {notice && (
+        <Affix position={{ bottom: 16, right: 16 }} maw="calc(100vw - 32px)">
+          <Notification color="green" icon={<Check size={18} />} role="status" withBorder maw={390}
+            onClose={() => setNotice(undefined)} closeButtonProps={{ 'aria-label': 'Закрыть уведомление' }}>
+            {notice}
+          </Notification>
+        </Affix>
+      )}
 
       {store && (dialog === 'create' || dialog === 'edit') && (
         <TripForm

@@ -14,6 +14,11 @@ export function tripLabel(trip: Trip) {
   return `${trip.destinationName} — ${trip.shipName} — № ${shortId(trip.id)}`;
 }
 
+export function passengerNotice(passenger: Passenger, action: 'добавлен' | 'перенесён') {
+  const type = passenger.kind === 'cargo' ? 'Груз' : 'Автомобиль';
+  return `${type} «${passenger.name}» ${action} на рейс № ${shortId(passenger.tripId)}.`;
+}
+
 export function occupancy(item: Passenger) {
   return item.vehicleType ? vehicles[item.vehicleType].places : 1;
 }

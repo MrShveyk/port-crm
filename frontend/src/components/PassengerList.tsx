@@ -54,7 +54,7 @@ type Props = {
   trip: Trip;
   trips: Trip[];
   passengers: Passenger[];
-  onSaved: () => void;
+  onSaved: (message?: string) => void;
 };
 
 export function PassengerList({ trip, trips, passengers, onSaved }: Props) {

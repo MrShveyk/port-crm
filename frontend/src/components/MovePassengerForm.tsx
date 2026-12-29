@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { NativeSelect, Text } from '@mantine/core';
 import { api } from '../api';
-import { tripLabel } from '../format';
+import { passengerNotice, tripLabel } from '../format';
 import type { Passenger, Trip } from '../types';
 import { FormModal } from './FormModal';
 
 type Props = {
   passenger: Passenger;
   trips: Trip[];
-  onSaved: () => void;
+  onSaved: (message: string) => void;
   onClose: () => void;
 };
 
@@ -18,8 +18,8 @@ export function MovePassengerForm({ passenger, trips, onSaved, onClose }: Props)
   const target = others.find(trip => trip.id === targetId);
 
   async function move() {
-    await api.movePassenger(passenger.id, targetId);
-    onSaved();
+    const moved = await api.movePassenger(passenger.id, targetId);
+    onSaved(passengerNotice(moved, 'перенесён'));
   }
 
   return (

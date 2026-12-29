@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { NativeSelect, TextInput } from '@mantine/core';
 import { api } from '../api';
-import { tripLabel, vehicles } from '../format';
+import { passengerNotice, tripLabel, vehicles } from '../format';
 import type { Passenger, Trip, VehicleType } from '../types';
 import { FormModal } from './FormModal';
 
 type Props = {
   trip: Trip;
   passenger?: Passenger;
-  onSaved: () => void;
+  onSaved: (message?: string) => void;
   onClose: () => void;
 };
 
@@ -19,9 +19,14 @@ export function PassengerForm({ trip, passenger, onSaved, onClose }: Props) {
 
   async function save() {
     const input = { name: name.trim(), kind, vehicleType: kind === 'vehicle' ? vehicleType : null };
-    if (passenger) await api.updatePassenger(passenger.id, input);
-    else await api.addPassenger(trip.id, input);
-    onSaved();
+    if (passenger) {
+      await api.updatePassenger(passenger.id, input);
+      onSaved();
+      return;
+    }
+
+    const added = await api.addPassenger(trip.id, input);
+    onSaved(passengerNotice(added, 'добавлен'));
   }
 
   return (
