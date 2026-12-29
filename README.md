@@ -40,7 +40,7 @@ npm run dev
 Vite перенаправляет запросы `/api` на backend. Для `Ctrl+C` в каждом терминале.
 
 ### Docker
-Нужен Docker с Docker Compose. Из корня репозитория выполни одну команду.
+Нужен Docker с Docker Compose. Из корня репозитория выполнить первую команду:
 
 ```sh
 docker compose up -d            # поднять
@@ -48,7 +48,7 @@ docker compose ps -a            # проверить
 docker compose logs -f --tail=100  # логи
 ```
 
-Compose запускает приложение в фоне и ждёт готовности сервисов. Файл `.env` необязателен. Node.js и PostgreSQL.
+Compose запускает приложение в фоне и ждёт готовности сервисов. Файл `.env` необязателен.
 
 - [Панель управления рейсами](http://localhost:8080/)
 - [Swagger UI (backend autogen docs)](http://localhost:8080/docs/)
